@@ -7,12 +7,18 @@ const DEFAULT = {
   africa: .1, asia: .1, europa: .8, pele: 3,
   cabelo: 'longo', corCabelo: 2,
   blusa: 'regata', calca: 'legging', corBlusa: 5, corCalca: 0, corTenis: 6, corListra: 1, listra: true,
+  cintura: 0, quadril: 0, busto: 0, ombros: 0, coxas: 0, pose: 0,
+  meia: 'nao', robe: 'nao', corRobe: 0, corOlhos: 'castanho', batom: 1,
   nome: ''
 };
 let S = Object.assign({}, DEFAULT);
 const SKINS = ['#f6dccb','#efc7a8','#e3b48f','#cf9870','#b97d55','#98603d','#734128','#4f2b1b'];
 const HAIRS = ['#1b1512','#3a2518','#6b4226','#9a6b3c','#c9a063','#e6cf9c','#8e2f1f','#a8a8ad','#3b2a6b','#1f5f7a'];
 const CLOTH = ['#1c1c20','#6a2c91','#d6336c','#1f77b4','#2ca02c','#f08c00','#e9ecef','#c92a2a'];
+const BATONS = ['#c98a7a','#b03a48','#8e2434','#d6336c','#7a3b2e','#e58aa5'];
+const BATON_MUL = [[.92,.72,.70],[.88,.38,.42],[.72,.26,.32],[.95,.42,.58],[.62,.38,.34],[.98,.62,.72]];
+const OLHOS = { castanho: ['#1a0f08','#6b4423','#8c5a2b','#2a1a0e'], verde: ['#0d1a10','#2e6b3e','#57a773','#14301d'],
+  azul: ['#0a1420','#2b5f8a','#6fa8cf','#16283d'], mel: ['#1a1206','#8a6420','#c9a24b','#3d2c0e'] };
 
 /* ================= cena ================= */
 const canvas = document.getElementById('c');
@@ -21,26 +27,28 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.14;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x20232c);
+scene.background = new THREE.Color(0x0a0a0f);
+scene.fog = new THREE.Fog(0x0a0a0f, 9, 20);
 const camera = new THREE.PerspectiveCamera(30, 1, .4, 40);
 
-scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3248, .9));
-const key = new THREE.DirectionalLight(0xfff0e0, 2.2);
+scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x241a30, .55));
+const key = new THREE.DirectionalLight(0xfff0e0, 2.7);
 key.position.set(2.2, 3.2, 3.2); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5;
 Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.2, bottom: -.3, near: .5, far: 9 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = .01;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0x9ab6ff, 1.1); rim.position.set(-3, 2.2, -2.5); scene.add(rim);
-const fill = new THREE.DirectionalLight(0xffd9c4, .5); fill.position.set(-2.5, 1.2, 2.5); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xc09aff, 1.7); rim.position.set(-3, 2.2, -2.5); scene.add(rim);
+const glow = new THREE.PointLight(0x8a3ffc, 2.2, 9); glow.position.set(0, 1.6, -2.6); scene.add(glow);
+const fill = new THREE.DirectionalLight(0xffd9c4, .38); fill.position.set(-2.5, 1.2, 2.5); scene.add(fill);
 
 
 // Ambiente de estúdio (softboxes) só para reflexos suaves na pele
 const pm = new THREE.PMREMGenerator(renderer);
 const envS = new THREE.Scene();
-envS.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x2a2d38, side: THREE.BackSide })));
+envS.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x101018, side: THREE.BackSide })));
 [[6, 8, 8, 0xfff2e6, 9, 6], [-9, 4, 5, 0xffe2d0, 4, 8], [-6, 6, -9, 0xb8cdff, 7, 5], [0, 14, 0, 0xffffff, 8, 8]].forEach(([x, y, z, c, w, h]) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(3), side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.lookAt(0, 1, 0); envS.add(m);
@@ -48,10 +56,10 @@ envS.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasi
 const envTex = pm.fromScene(envS, .02).texture;
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 64),
-  new THREE.MeshStandardMaterial({ color: 0x2b2f3a, roughness: .9, metalness: 0 }));
+  new THREE.MeshStandardMaterial({ color: 0x0e0e14, roughness: .62, metalness: .05, envMap: envTex, envMapIntensity: .25 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 const ring = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.1, 64),
-  new THREE.MeshBasicMaterial({ color: 0x6a2c91 }));
+  new THREE.MeshBasicMaterial({ color: 0xd4a94e }));
 ring.rotation.x = -Math.PI / 2; ring.position.y = .002; scene.add(ring);
 
 const root = new THREE.Group(); scene.add(root);   // gira
@@ -79,18 +87,18 @@ async function load() {
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P.subarray(0, NV * 3)), 3));
   geo.setIndex(new THREE.BufferAttribute(tris, 1));
   geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(NV * 3), 3));
-  skinMat = new THREE.MeshPhysicalMaterial({ color: SKINS[S.pele], roughness: .62, metalness: 0,
-    sheen: .6, sheenRoughness: .45, sheenColor: new THREE.Color('#ff8f80'), envMap: envTex, envMapIntensity: .55,
-    clearcoat: .12, clearcoatRoughness: .45, specularIntensity: .8 });
+  skinMat = new THREE.MeshPhysicalMaterial({ color: SKINS[S.pele], roughness: .5, metalness: 0,
+    sheen: .85, sheenRoughness: .38, sheenColor: new THREE.Color('#ff8f80'), envMap: envTex, envMapIntensity: .65,
+    clearcoat: .2, clearcoatRoughness: .38, specularIntensity: .9 });
   paintFace();
   geo.setAttribute('aN', new THREE.BufferAttribute(P0.slice(0, NV * 3), 3));
   skinMat.vertexColors = true;
-  skinU = { uKind: { value: 0 }, uSleeve: { value: 0 }, uCut: { value: 0 } };
+  skinU = { uKind: { value: 0 }, uSleeve: { value: 0 }, uCut: { value: 0 }, uStyle: { value: 0 }, uMargin: { value: .16 } };
   skinMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, skinU);
     sh.vertexShader = 'attribute vec3 aN; varying vec3 vN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vN = aN;');
     sh.fragmentShader = SKIN_GLSL + CLOTH_GLSL + '\n' + sh.fragmentShader
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(keepCloth(vN,.16)) discard;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(keepCloth(vN,uMargin)) discard;')
       .replace('#include <color_fragment>', `#include <color_fragment>
         { float lo = vnoise(vN*5.)*.6 + vnoise(vN*14.)*.4;
           diffuseColor.rgb *= vec3(1.0+.07*(lo-.5), 1.0+.05*(lo-.5)-.015*(vnoise(vN*9.+7.)-.5), 1.0+.04*(lo-.5));
@@ -147,6 +155,7 @@ function morph() {
     const d = DELTAS[nm];
     for (let i = 0; i < P.length; i++) P[i] += d[i] * k;
   }
+  deform();
   let minY = 1e9;
   for (let i = 1; i < NV * 3; i += 3) if (P[i] < minY) minY = P[i];
   let maxY = -1e9; for (let i = 1; i < NV * 3; i += 3) if (P[i] > maxY) maxY = P[i];
@@ -161,6 +170,33 @@ function morph() {
 }
 
 
+/* edição ponto a ponto: escala regional + pose sensual (curva em S) */
+function deform() {
+  const g = (y, c, w) => Math.exp(-(((y - c) / w) ** 2));
+  const { cintura, quadril, busto, ombros, coxas, pose } = S;
+  if (!cintura && !quadril && !busto && !ombros && !coxas && !pose) return;
+  for (let i = 0; i < NT; i++) {
+    let x = P[i*3], y = P[i*3+1], z = P[i*3+2];
+    if (i < NV) {
+      if (Math.abs(x) < 2.25) {
+        x *= 1 + cintura * .24 * g(y, 2.0, .8) + quadril * .2 * g(y, .55, .85) + busto * .1 * g(y, 3.65, .6);
+        z *= 1 + cintura * .18 * g(y, 2.0, .8) + quadril * .14 * g(y, .55, .85);
+      } else x *= 1 + ombros * .16 * g(y, 4.35, .6);
+      if (z > 0) z += busto * .38 * g(y, 3.65, .55) * cl(z / 1.2);
+      if (z < 0) z -= quadril * .3 * g(y, .55, .75) * cl(-z / 1.2);
+      if (y < -.2 && coxas) {
+        const c = Math.sign(x || 1) * .82, k = coxas * .26 * g(y, -3.4, 1.7);
+        x = c + (x - c) * (1 + k); z *= 1 + k * .55;
+      }
+    }
+    if (pose) {
+      x += pose * (.42 / (1 + Math.exp(-(y - 1.2) / 1.4)) - .21);
+      z += pose * (.2 * g(y, 3.6, .85) - .14 * g(y, 1.9, .7) - .1 * g(y, .35, .75));
+    }
+    P[i*3] = x; P[i*3+1] = y; P[i*3+2] = z;
+  }
+}
+
 /* ================= maquiagem simples (cor por vértice) ================= */
 function paintFace() {
   const col = new Float32Array(NV * 3).fill(1);
@@ -170,7 +206,10 @@ function paintFace() {
     if (z < 1.0 || y < 6.2 || y > 7.9) continue;
     let r = 1, gg = 1, b = 1;
     const lip = g(x, 0, .40) * g(y, 6.60, .14);
-    if (lip > .01) { const k = .55 * lip; r *= 1 - .08 * k; gg *= 1 - .55 * k; b *= 1 - .5 * k; }
+    if (lip > .01) { const m = BATON_MUL[S.batom] || BATON_MUL[1], k = Math.min(1, .85 * lip);
+      r = r * (1 - k) + m[0] * k; gg = gg * (1 - k) + m[1] * k; b = b * (1 - k) + m[2] * k; }
+    const blush = g(x, .64, .3) * g(y, 6.92, .24);
+    if (blush > .01) { const k = .16 * blush; r *= 1 + k * .4; gg *= 1 - k * .55; b *= 1 - k * .4; }
     const eye = g(x, .31, .19) * g(y, 7.30, .13);
     if (eye > .01) { const k = .22 * eye; r *= 1 - k * .7; gg *= 1 - k; b *= 1 - k * .9; }
     const lash = g(x, .31, .17) * g(y, 7.40, .035);
@@ -259,14 +298,16 @@ function updateBrows() {
 
 /* ================= olhos ================= */
 let eyeL, eyeR;
+let eyeMat;
 function irisTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 256;
   const g = c.getContext('2d');
   g.fillStyle = '#f4f1ee'; g.fillRect(0, 0, 256, 256);
   const cx = 128, cy = 128;
   const gr = g.createRadialGradient(cx, cy, 8, cx, cy, 62);
-  gr.addColorStop(0, '#1a0f08'); gr.addColorStop(.28, '#1a0f08'); gr.addColorStop(.3, '#6b4423');
-  gr.addColorStop(.75, '#8c5a2b'); gr.addColorStop(1, '#2a1a0e');
+  const oc = OLHOS[S.corOlhos] || OLHOS.castanho;
+  gr.addColorStop(0, oc[0]); gr.addColorStop(.28, oc[0]); gr.addColorStop(.3, oc[1]);
+  gr.addColorStop(.75, oc[2]); gr.addColorStop(1, oc[3]);
   g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 62, 0, 7); g.fill();
   g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(cx - 20, cy - 24, 9, 0, 7); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
@@ -274,7 +315,8 @@ function irisTexture() {
 function buildEyes() {
   const geoE = new THREE.SphereGeometry(.125, 32, 24);
   geoE.rotateY(-Math.PI / 2);
-  const m = new THREE.MeshPhysicalMaterial({ map: irisTexture(), roughness: .12, clearcoat: 1, clearcoatRoughness: .05 });
+  eyeMat = new THREE.MeshPhysicalMaterial({ map: irisTexture(), roughness: .08, clearcoat: 1, clearcoatRoughness: .04 });
+  const m = eyeMat;
   eyeL = new THREE.Mesh(geoE, m); eyeR = new THREE.Mesh(geoE, m);
   model.add(eyeL, eyeR);
 }
@@ -298,7 +340,7 @@ float skinH(vec3 p, float fade){ return (vnoise(p*95.)*.55 + vnoise(p*210.)*.3 +
 `;
 const CLOTH_GLSL = `
 varying vec3 vN;
-uniform int uKind; uniform float uSleeve; uniform float uCut;
+uniform int uKind; uniform float uSleeve; uniform float uCut; uniform int uStyle; uniform float uMargin;
 const float YMIN=-8.1676, HH=16.6589;
 float torsoEdge(float t){
   const float TT[10]=float[10](.56,.58,.60,.62,.64,.66,.68,.70,.72,.745);
@@ -309,6 +351,26 @@ float torsoEdge(float t){
 }
 bool keepCloth(vec3 n, float m){
   float x=abs(n.x), y=n.y, t=(y-YMIN)/HH;
+  if(uKind==5){ /* lingerie: sutia / camisola / corset / body */
+    float tw=min(torsoEdge(t)+.05,1.92)+m;
+    bool strap=x>.54-m && x<.84+m && t>=.71 && t<.80+m/HH;
+    if(uStyle==0) return (x<tw && t>.66-m/HH && t<.73+m/HH) || strap;
+    if(uStyle==1) return (x<tw && t>.545-m/HH && t<.728+m/HH) || strap;
+    if(uStyle==2) return x<tw && t>.542-m/HH && t<.718+m/HH;
+    return (x<tw && t>.50-m/HH && t<.742+m/HH) || strap || (y<1.45+m && y>-1.55-m && x<2.05+m);
+  }
+  if(uKind==6){ /* calcinha de renda */
+    float taper=mix(2.08,1.28,smoothstep(1.45,-.35,y));
+    return y<1.45+m && y>-.35-m && x<taper+m;
+  }
+  if(uKind==7) return y<-3.05+m && y>-7.6 && x<2.7; /* meia 7/8 */
+  if(uKind==8){ /* robe aberto na frente */
+    float tw=min(torsoEdge(t)+.18,2.05)+m;
+    bool torso=x<tw && t>.40-m/HH && t<.805+m/HH && (n.z<.3 || x>.92-m);
+    float d=distance(vec2(x,y),vec2(2.0,4.5));
+    bool arm=t>.48 && x>1.5 && d<3.75-m;
+    return torso || arm;
+  }
   if(uKind==2) return t<.043;
   if(uKind==1) return y<1.45 && x<2.6 && y>uCut;
   if(y<1.45+m) return false;
@@ -320,17 +382,29 @@ bool keepCloth(vec3 n, float m){
   float dm = (uSleeve<1.5 ? 1.7 : 3.7) - m;
   return t>.5 && d<dm;
 }`;
-function clothMat(color, rough, kind, sleeve, cut, stripe) {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0 });
+function clothMat(color, rough, kind, sleeve, cut, opts = {}) {
+  const m = new THREE.MeshPhysicalMaterial({ color, roughness: rough, metalness: 0,
+    sheen: opts.sheen ?? .35, sheenRoughness: .4, sheenColor: new THREE.Color('#ffd9e8'),
+    clearcoat: opts.cetim ? .55 : .06, clearcoatRoughness: .3, envMap: envTex, envMapIntensity: .5,
+    transparent: !!opts.opacity, opacity: opts.opacity ?? 1, depthWrite: !opts.opacity, side: opts.opacity ? THREE.DoubleSide : THREE.FrontSide });
   m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4;
-  const U = { uKind: { value: kind }, uSleeve: { value: sleeve }, uCut: { value: cut }, uOffC: { value: kind === 0 ? .09 : kind === 2 ? .2 : .13 } };
+  const OFF = { 0: .09, 1: .13, 2: .2, 5: .06, 6: .09, 7: .07, 8: .3 };
+  const U = { uKind: { value: kind }, uSleeve: { value: sleeve }, uCut: { value: cut },
+    uStyle: { value: opts.style || 0 }, uMargin: { value: 0 }, uPattern: { value: opts.pattern || 0 },
+    uOffC: { value: OFF[kind] ?? .1 } };
   m.userData.U = U;
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = 'attribute vec3 aN; varying vec3 vN; uniform float uOffC;\n' + sh.vertexShader
       .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uOffC; vN = aN;');
-    sh.fragmentShader = CLOTH_GLSL + "\n" + sh.fragmentShader
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(!keepCloth(vN,0.0)) discard;');
+    sh.fragmentShader = CLOTH_GLSL + "uniform int uPattern;\n" + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(!keepCloth(vN,0.0)) discard;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        if(uPattern==1){ vec2 q=vec2(atan(vN.x,vN.z)*14.0, vN.y*7.0);
+          float lace=.82+.18*sin(q.x*6.2831)*sin(q.y*6.2831);
+          diffuseColor.rgb*=lace; }
+        else if(uPattern==2){ float bon=.8+.2*smoothstep(.75,.95,sin(atan(vN.x,vN.z)*22.0));
+          diffuseColor.rgb*=bon; }`);
   };
   return m;
 }
@@ -347,11 +421,28 @@ function buildClothes() {
   clothMeshes = {};
   const sleeve = S.blusa === 'camiseta' ? 1 : S.blusa === 'longa' ? 2 : 0;
   const cut = S.calca === 'short' ? -2.67 : S.calca === 'tres' ? -5.33 : -7.45;
-  clothMeshes.top = fullMesh(clothMat(CLOTH[S.corBlusa], .85, 0, sleeve, 0), true);
-  clothMeshes.top.geometry.setAttribute('position', PSM);
+  const LING = { sutia: [0, 1], camisola: [1, 0], corset: [2, 2], body: [3, 1] };
+  if (LING[S.blusa]) {
+    const [style, pattern] = LING[S.blusa];
+    clothMeshes.top = fullMesh(clothMat(CLOTH[S.corBlusa], .38, 5, 0, 0,
+      { style, pattern, cetim: S.blusa === 'camisola', sheen: .8 }), true);
+    skinU.uKind.value = 5; skinU.uStyle.value = style; skinU.uMargin.value = .02;
+  } else {
+    clothMeshes.top = fullMesh(clothMat(CLOTH[S.corBlusa], .85, 0, sleeve, 0), true);
+    skinU.uKind.value = 0; skinU.uMargin.value = .16;
+  }
+  if (!LING[S.blusa]) clothMeshes.top.geometry.setAttribute('position', PSM);
   skinU.uSleeve.value = sleeve;
-  clothMeshes.bot = fullMesh(clothMat(CLOTH[S.corCalca], .55, 1, 0, cut), false);
-  clothMeshes.shoe = fullMesh(clothMat(CLOTH[S.corTenis], .5, 2, 0, 0), true);
+  clothMeshes.bot = S.calca === 'lingerie'
+    ? fullMesh(clothMat(CLOTH[S.corCalca], .4, 6, 0, 0, { pattern: 1, sheen: .8 }), false)
+    : fullMesh(clothMat(CLOTH[S.corCalca], .55, 1, 0, cut), false);
+  clothMeshes.shoe = fullMesh(clothMat(CLOTH[S.corTenis], .42, 2, 0, 0, { cetim: true }), true);
+  if (S.meia === 'sim')
+    clothMeshes.meia = fullMesh(clothMat('#17171d', .35, 7, 0, 0, { opacity: .66, pattern: 1, sheen: .9 }), false);
+  if (S.robe === 'sim') {
+    clothMeshes.robe = fullMesh(clothMat(CLOTH[S.corRobe], .34, 8, 0, 0, { cetim: true, sheen: .9 }), true);
+    clothMeshes.robe.geometry.setAttribute('position', PSM);
+  }
   for (const k in clothMeshes) model.add(clothMeshes[k]);
 }
 function recolor() {
@@ -359,6 +450,7 @@ function recolor() {
   clothMeshes.top.material.color.set(CLOTH[S.corBlusa]);
   clothMeshes.bot.material.color.set(CLOTH[S.corCalca]);
   clothMeshes.shoe.material.color.set(CLOTH[S.corTenis]);
+  if (clothMeshes.robe) clothMeshes.robe.material.color.set(CLOTH[S.corRobe]);
 }
 
 /* ================= cabelo ================= */
@@ -404,7 +496,7 @@ function buildHair() {
   const st = HSTYLES[S.cabelo] || {};
   if (!hairMat) {
     const tx = strandTexture();
-    hairMat = new THREE.MeshStandardMaterial({ color: HAIRS[S.corCabelo], roughness: .42, metalness: .05, map: tx, bumpMap: tx, bumpScale: 2.0, side: THREE.DoubleSide });
+    hairMat = new THREE.MeshPhysicalMaterial({ color: HAIRS[S.corCabelo], roughness: .46, metalness: .05, map: tx, bumpMap: tx, bumpScale: 2.0, side: THREE.DoubleSide, sheen: .7, sheenRoughness: .35, sheenColor: new THREE.Color('#ffe0c4'), envMap: envTex, envMapIntensity: .35 });
   }
   hairMat.color.set(HAIRS[S.corCabelo]); updateHairColor();
   HF = headFrame(P0);
@@ -618,10 +710,16 @@ function loop() {
 
 /* ================= API p/ UI ================= */
 window.APP = {
-  S, DEFAULT, SKINS, HAIRS, CLOTH,
-  set(k, v, rebuild) { S[k] = v; if (rebuild === 'cloth') buildClothes(); else if (rebuild === 'hair') { buildHair(); } else if (rebuild === 'color') { recolor(); updateHairColor && updateHairColor(); } else morph(); },
+  S, DEFAULT, SKINS, HAIRS, CLOTH, BATONS,
+  set(k, v, rebuild) { S[k] = v;
+    if (rebuild === 'cloth') buildClothes();
+    else if (rebuild === 'hair') buildHair();
+    else if (rebuild === 'color') { recolor(); updateHairColor && updateHairColor(); }
+    else if (rebuild === 'face') { paintFace(); }
+    else if (rebuild === 'eyes') { if (eyeMat) { eyeMat.map = irisTexture(); eyeMat.needsUpdate = true; } }
+    else morph(); },
   get state() { return S; },
-  load(o) { Object.assign(S, DEFAULT, o); buildClothes(); buildHair(); morph(); },
+  load(o) { Object.assign(S, DEFAULT, o); buildClothes(); buildHair(); paintFace(); if (eyeMat) { eyeMat.map = irisTexture(); eyeMat.needsUpdate = true; } morph(); },
   setView(yaw, pitch, dist, ty, fit) { auto = false; camYaw = yaw; camPitch = pitch; camDist = dist; targetY = ty; fitMode = fit === undefined ? dist > 3 : fit; },
   setAuto(v) { auto = v; },
   ready: false

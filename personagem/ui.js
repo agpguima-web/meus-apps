@@ -12,8 +12,10 @@ const SL = {
   ]
 };
 const HAIR_NAMES = [['careca', 'Raspado'], ['pixie', 'Curtinho'], ['chanel', 'Chanel'], ['medio', 'Médio'], ['longo', 'Longo'], ['cacheado', 'Volumoso'], ['rabo', 'Rabo de cavalo'], ['coque', 'Coque']];
-const TOPS = [['regata', 'Regata'], ['camiseta', 'Camiseta'], ['longa', 'Manga longa']];
-const BOTS = [['legging', 'Legging'], ['tres', 'Legging 3/4'], ['short', 'Short']];
+const TOPS = [['regata', 'Regata'], ['camiseta', 'Camiseta'], ['longa', 'Manga longa'], ['sutia', 'Sutiã de renda'], ['camisola', 'Camisola de cetim'], ['corset', 'Corset'], ['body', 'Body de renda']];
+const BOTS = [['legging', 'Legging'], ['tres', 'Legging 3/4'], ['short', 'Short'], ['lingerie', 'Calcinha de renda']];
+const SIMNAO = [['sim', 'Sim'], ['nao', 'Não']];
+const OLHOS_N = [['castanho', 'Castanhos'], ['verde', 'Verdes'], ['azul', 'Azuis'], ['mel', 'Mel']];
 
 function slider(k, lab, mn, mx, st, fmt) {
   const d = document.createElement('div'); d.className = 'row';
@@ -47,15 +49,35 @@ function build() {
   add(pc, slider('asia', 'Ásia', 0, 1, .01, v => Math.round(v * 100) + '%'));
   add(pc, slider('europa', 'Europa', 0, 1, .01, v => Math.round(v * 100) + '%'));
   add(pc, swatches('pele', A.SKINS), 'Tom de pele');
+  add(pc, document.createElement('div'), 'Edição ponto a ponto');
+  const pct = v => (v > 0 ? '+' : '') + Math.round(v * 100) + '%';
+  add(pc, slider('cintura', 'Cintura', -1, 1, .01, pct));
+  add(pc, slider('quadril', 'Quadril', -1, 1, .01, pct));
+  add(pc, slider('busto', 'Busto', -1, 1, .01, pct));
+  add(pc, slider('ombros', 'Ombros', -1, 1, .01, pct));
+  add(pc, slider('coxas', 'Coxas', -1, 1, .01, pct));
+  add(pc, slider('pose', 'Pose sensual', 0, 1, .01, v => v < .25 ? 'neutra' : v > .7 ? 'sensual' : 'leve'));
 
   add(ph, chips('cabelo', HAIR_NAMES, 'hair'), 'Estilo');
   add(ph, swatches('corCabelo', A.HAIRS, 'color'), 'Cor do cabelo');
+  add(ph, chips('corOlhos', OLHOS_N, 'eyes'), 'Cor dos olhos');
+  add(ph, swatches('batom', A.BATONS, 'face'), 'Batom');
 
+  const looks = document.createElement('div'); looks.className = 'chips';
+  [['academia', '🏋️ Academia'], ['cetim', '🖤 Cetim preto'], ['renda', '❤️ Renda vermelha'],
+   ['camisola', '🤍 Camisola'], ['corset', '🖤 Corset + meia'], ['robe', '🌙 Robe + lingerie']].forEach(([v, t]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = t;
+    b.addEventListener('click', () => preset(v)); looks.appendChild(b);
+  });
+  add(pr, looks, 'Looks prontos');
   add(pr, chips('blusa', TOPS, 'cloth'), 'Parte de cima');
   add(pr, swatches('corBlusa', A.CLOTH, 'color'), 'Cor da blusa');
   add(pr, chips('calca', BOTS, 'cloth'), 'Parte de baixo');
   add(pr, swatches('corCalca', A.CLOTH, 'color'), 'Cor da legging / short');
-  add(pr, swatches('corTenis', A.CLOTH, 'color'), 'Cor do tênis');
+  add(pr, swatches('corTenis', A.CLOTH, 'color'), 'Cor do tênis / salto');
+  add(pr, chips('meia', SIMNAO, 'cloth'), 'Meia 7/8');
+  add(pr, chips('robe', SIMNAO, 'cloth'), 'Robe de cetim');
+  add(pr, swatches('corRobe', A.CLOTH, 'color'), 'Cor do robe');
 
   const row = document.createElement('div'); row.className = 'btns';
   row.innerHTML = '<button class="btn" id="rnd">🎲 Aleatória</button><button class="btn alt" id="rst">Restaurar</button>';
@@ -73,6 +95,15 @@ function build() {
   $('#sav').onclick = saveCur; $('#ia-cp').onclick = copyPrompt; $('#ia-ap').onclick = applyIA; renderList();
   sync();
 }
+const LOOKS = {
+  academia: { blusa: 'regata', calca: 'legging', corBlusa: 5, corCalca: 0, corTenis: 6, meia: 'nao', robe: 'nao', pose: 0 },
+  cetim: { blusa: 'sutia', calca: 'lingerie', corBlusa: 0, corCalca: 0, corTenis: 0, meia: 'sim', robe: 'nao', pose: .65 },
+  renda: { blusa: 'sutia', calca: 'lingerie', corBlusa: 7, corCalca: 7, corTenis: 0, meia: 'sim', robe: 'nao', pose: .8 },
+  camisola: { blusa: 'camisola', calca: 'lingerie', corBlusa: 6, corCalca: 6, corTenis: 2, meia: 'nao', robe: 'nao', pose: .55 },
+  corset: { blusa: 'corset', calca: 'lingerie', corBlusa: 0, corCalca: 0, corTenis: 0, meia: 'sim', robe: 'nao', pose: .85 },
+  robe: { blusa: 'sutia', calca: 'lingerie', corBlusa: 0, corCalca: 0, corTenis: 0, meia: 'sim', robe: 'sim', corRobe: 7, pose: .7 }
+};
+function preset(v) { A.load(Object.assign({}, S(), LOOKS[v])); sync(); }
 const rnd = (a, b) => a + Math.random() * (b - a), pick = n => Math.floor(Math.random() * n);
 function randomize() {
   const o = { idade: Math.round(rnd(25, 55)), altura: rnd(.2, .9), peso: rnd(.25, .7), musculo: rnd(.3, .85),
@@ -83,10 +114,10 @@ function randomize() {
 }
 
 /* ================= entrada de prompts / IA ================= */
-const NUM = { idade: [25, 70, 1], altura: [0, 1], peso: [0, 1], musculo: [0, 1], africa: [0, 1], asia: [0, 1], europa: [0, 1] };
-const IDX = { pele: 7, corCabelo: 9, corBlusa: 7, corCalca: 7, corTenis: 7 };
-const ENUM = { cabelo: HAIR_NAMES.map(x => x[0]), blusa: TOPS.map(x => x[0]), calca: BOTS.map(x => x[0]) };
-const IA_PROMPT = `Você vai configurar um criador de personagem 3D (apenas personagens ADULTAS, a partir de 25 anos, com roupa de academia).
+const NUM = { idade: [25, 70, 1], altura: [0, 1], peso: [0, 1], musculo: [0, 1], africa: [0, 1], asia: [0, 1], europa: [0, 1], cintura: [-1, 1], quadril: [-1, 1], busto: [-1, 1], ombros: [-1, 1], coxas: [-1, 1], pose: [0, 1] };
+const IDX = { pele: 7, corCabelo: 9, corBlusa: 7, corCalca: 7, corTenis: 7, corRobe: 7, batom: 5 };
+const ENUM = { cabelo: HAIR_NAMES.map(x => x[0]), blusa: TOPS.map(x => x[0]), calca: BOTS.map(x => x[0]), meia: ['sim', 'nao'], robe: ['sim', 'nao'], corOlhos: OLHOS_N.map(x => x[0]) };
+const IA_PROMPT = `Você vai configurar um criador de personagem 3D (apenas personagens ADULTAS, a partir de 25 anos; roupa de academia ou lingerie elegante).
 Responda SOMENTE com um objeto JSON, sem explicações e sem crases, usando estes campos:
 {
  "nome": "texto curto",
@@ -98,9 +129,14 @@ Responda SOMENTE com um objeto JSON, sem explicações e sem crases, usando este
  "pele": inteiro de 0 a 7 (0 muito clara ... 7 muito escura),
  "cabelo": "careca" | "pixie" | "chanel" | "medio" | "longo" | "cacheado" | "rabo" | "coque",
  "corCabelo": inteiro 0 a 9 (0 preto, 1 castanho escuro, 2 castanho, 3 castanho claro, 4 loiro dourado, 5 loiro claro, 6 ruivo, 7 grisalho, 8 roxo, 9 azul-petróleo),
- "blusa": "regata" | "camiseta" | "longa",
- "calca": "legging" | "tres" | "short",
- "corBlusa": inteiro 0 a 7, "corCalca": inteiro 0 a 7, "corTenis": inteiro 0 a 7
+ "cintura": -1 a 1, "quadril": -1 a 1, "busto": -1 a 1, "ombros": -1 a 1, "coxas": -1 a 1 (edição ponto a ponto; 0 = natural),
+ "pose": 0 a 1 (0 neutra, 1 sensual),
+ "corOlhos": "castanho" | "verde" | "azul" | "mel",
+ "batom": inteiro 0 a 5 (0 nude, 1 vermelho, 2 vinho, 3 rosa, 4 marrom, 5 rosa claro),
+ "blusa": "regata" | "camiseta" | "longa" | "sutia" | "camisola" | "corset" | "body",
+ "calca": "legging" | "tres" | "short" | "lingerie",
+ "meia": "sim" | "nao" (meia 7/8), "robe": "sim" | "nao" (robe de cetim),
+ "corBlusa": inteiro 0 a 7, "corCalca": inteiro 0 a 7, "corTenis": inteiro 0 a 7, "corRobe": inteiro 0 a 7
    (cores de roupa: 0 preto, 1 roxo, 2 rosa, 3 azul, 4 verde, 5 laranja, 6 branco, 7 vermelho)
 }
 Pode omitir campos que eu não mencionar. Minha descrição:
@@ -122,11 +158,21 @@ function fromText(raw) {
   if (has('alta')) o.altura = .85; if (has('baixa', 'baixinha')) o.altura = .15;
   if (has('muito clara')) o.pele = 0; else if (has('pele clara', 'pele branca')) o.pele = 1; else if (has('morena', 'parda')) o.pele = 4;
   else if (has('muito escura')) o.pele = 7; else if (has('negra', 'pele escura')) o.pele = 6;
-  if (has('manga longa')) o.blusa = 'longa'; else if (has('camiseta')) o.blusa = 'camiseta'; else if (has('regata')) o.blusa = 'regata';
-  if (has('short')) o.calca = 'short'; else if (has('3/4', 'tres quartos', 'capri')) o.calca = 'tres'; else if (has('legging')) o.calca = 'legging';
+  if (has('corset', 'espartilho')) o.blusa = 'corset'; else if (has('camisola')) o.blusa = 'camisola';
+  else if (has('body')) o.blusa = 'body'; else if (has('sutia', 'lingerie')) o.blusa = 'sutia';
+  else if (has('manga longa')) o.blusa = 'longa'; else if (has('camiseta')) o.blusa = 'camiseta'; else if (has('regata')) o.blusa = 'regata';
+  if (has('calcinha', 'lingerie')) o.calca = 'lingerie';
+  else if (has('short')) o.calca = 'short'; else if (has('3/4', 'tres quartos', 'capri')) o.calca = 'tres'; else if (has('legging')) o.calca = 'legging';
+  if (has('meia 7/8', 'meia-calca', 'meia calca', 'meias')) o.meia = 'sim';
+  if (has('robe', 'penhoar')) o.robe = 'sim';
+  if (has('sensual')) o.pose = .8;
+  if (has('cintura fina', 'cinturinha')) o.cintura = -.6;
+  if (has('quadril largo', 'quadris largos', 'bunduda')) o.quadril = .6;
+  if (has('olhos verdes')) o.corOlhos = 'verde'; else if (has('olhos azuis')) o.corOlhos = 'azul';
+  else if (has('olhos mel')) o.corOlhos = 'mel'; else if (has('olhos castanhos')) o.corOlhos = 'castanho';
   const col = (re, key) => { const m = t.match(re); if (m && COLORS[m[1]] !== undefined) o[key] = COLORS[m[1]]; };
   const cn = '(pret|rox|ros|azul|verd|laranj|branc|vermelh)';
-  col(new RegExp('(?:legging|short)[^,.;]{0,18}?' + cn), 'corCalca'); col(new RegExp('(?:blusa|regata|camiseta|top)[^,.;]{0,18}?' + cn), 'corBlusa'); col(new RegExp('tenis[^,.;]{0,12}?' + cn), 'corTenis');
+  col(new RegExp('(?:legging|short|calcinha)[^,.;]{0,18}?' + cn), 'corCalca'); col(new RegExp('(?:blusa|regata|camiseta|top|sutia|camisola|corset|body|lingerie)[^,.;]{0,18}?' + cn), 'corBlusa'); col(new RegExp('robe[^,.;]{0,18}?' + cn), 'corRobe'); col(new RegExp('tenis[^,.;]{0,12}?' + cn), 'corTenis');
   return o;
 }
 function sanitize(src) {
