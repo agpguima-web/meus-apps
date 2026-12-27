@@ -29,12 +29,23 @@ const camera = new THREE.PerspectiveCamera(30, 1, .4, 40);
 scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x3a3248, .9));
 const key = new THREE.DirectionalLight(0xfff0e0, 2.2);
 key.position.set(2.2, 3.2, 3.2); key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5;
 Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.2, bottom: -.3, near: .5, far: 9 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = .01;
 scene.add(key);
 const rim = new THREE.DirectionalLight(0x9ab6ff, 1.1); rim.position.set(-3, 2.2, -2.5); scene.add(rim);
 const fill = new THREE.DirectionalLight(0xffd9c4, .5); fill.position.set(-2.5, 1.2, 2.5); scene.add(fill);
+
+
+// Ambiente de estúdio (softboxes) só para reflexos suaves na pele
+const pm = new THREE.PMREMGenerator(renderer);
+const envS = new THREE.Scene();
+envS.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x2a2d38, side: THREE.BackSide })));
+[[6, 8, 8, 0xfff2e6, 9, 6], [-9, 4, 5, 0xffe2d0, 4, 8], [-6, 6, -9, 0xb8cdff, 7, 5], [0, 14, 0, 0xffffff, 8, 8]].forEach(([x, y, z, c, w, h]) => {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(3), side: THREE.DoubleSide }));
+  m.position.set(x, y, z); m.lookAt(0, 1, 0); envS.add(m);
+});
+const envTex = pm.fromScene(envS, .02).texture;
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 64),
   new THREE.MeshStandardMaterial({ color: 0x2b2f3a, roughness: .9, metalness: 0 }));
@@ -69,7 +80,8 @@ async function load() {
   geo.setIndex(new THREE.BufferAttribute(tris, 1));
   geo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(NV * 3), 3));
   skinMat = new THREE.MeshPhysicalMaterial({ color: SKINS[S.pele], roughness: .62, metalness: 0,
-    sheen: .5, sheenRoughness: .5, sheenColor: new THREE.Color('#ff9a8a') });
+    sheen: .6, sheenRoughness: .45, sheenColor: new THREE.Color('#ff8f80'), envMap: envTex, envMapIntensity: .55,
+    clearcoat: .12, clearcoatRoughness: .45, specularIntensity: .8 });
   paintFace();
   geo.setAttribute('aN', new THREE.BufferAttribute(P0.slice(0, NV * 3), 3));
   skinMat.vertexColors = true;
@@ -77,7 +89,21 @@ async function load() {
   skinMat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, skinU);
     sh.vertexShader = 'attribute vec3 aN; varying vec3 vN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vN = aN;');
-    sh.fragmentShader = CLOTH_GLSL + '\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(keepCloth(vN,.16)) discard;');
+    sh.fragmentShader = SKIN_GLSL + CLOTH_GLSL + '\n' + sh.fragmentShader
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(keepCloth(vN,.16)) discard;')
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        { float lo = vnoise(vN*5.)*.6 + vnoise(vN*14.)*.4;
+          diffuseColor.rgb *= vec3(1.0+.07*(lo-.5), 1.0+.05*(lo-.5)-.015*(vnoise(vN*9.+7.)-.5), 1.0+.04*(lo-.5));
+          float fr = vnoise(vN*60.); diffuseColor.rgb *= 1.0 - .06*smoothstep(.72,.95,fr); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float fw = length(fwidth(vN))*210.; float fade = 1.0 - smoothstep(.35,1.1,fw);
+          float hh = skinH(vN, fade) * 0.00028;
+          vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
+          float dhx = dFdx(hh), dhy = dFdy(hh);
+          vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+          float det = dot(dpx, r1);
+          vec3 gr = sign(det)*(dhx*r1 + dhy*r2);
+          normal = normalize(abs(det)*normal - gr); }`);
   };
   bodyMesh = new THREE.Mesh(geo, skinMat);
   bodyMesh.castShadow = true; bodyMesh.receiveShadow = true; bodyMesh.frustumCulled = false;
@@ -262,6 +288,14 @@ function updateEyes() {
 
 /* ================= roupas ================= */
 let clothMeshes = {};
+
+const SKIN_GLSL = `
+float h31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vnoise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float skinH(vec3 p, float fade){ return (vnoise(p*95.)*.55 + vnoise(p*210.)*.3 + vnoise(p*470.)*.15) * fade; }
+`;
 const CLOTH_GLSL = `
 varying vec3 vN;
 uniform int uKind; uniform float uSleeve; uniform float uCut;

@@ -62,7 +62,7 @@ function build() {
   add(pm, row, 'Ações');
   const ai = document.createElement('div');
   ai.innerHTML = '<p class="note" style="margin-top:0">1) Copie as instruções e cole em qualquer IA com a sua descrição. 2) Cole a resposta aqui e toque em Aplicar. Também aceito uma descrição em português.</p><div class="btns"><button class="btn alt" id="ia-cp">📋 Copiar instruções para a IA</button></div><textarea id="ia-prompt" readonly hidden rows="6"></textarea><textarea id="ia-in" rows="4" placeholder="Cole aqui a resposta da IA (JSON) ou descreva: ex. mulher de 32 anos, morena, cabelo longo ruivo, legging roxa e regata branca"></textarea><div class="btns"><button class="btn" id="ia-ap">Aplicar</button></div><p class="note" id="ia-msg"></p>';
-  add(pm, ai, 'Atualizar com uma IA');
+  add(document.querySelector('#p-ia'), ai, 'Novo prompt: crie ou mude a personagem com qualquer IA');
   const sv = document.createElement('div');
   sv.innerHTML = '<input type="text" id="nome" placeholder="Nome da personagem" maxlength="30"><div class="btns"><button class="btn" id="sav">💾 Salvar neste aparelho</button></div><div id="lista"></div>';
   add(pm, sv, 'Minhas criações');
