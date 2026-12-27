@@ -3,22 +3,23 @@ import * as THREE from './three.module.js';
 let updateHairColor = null;
 /* ================= estado ================= */
 const DEFAULT = {
-  idade: 28, altura: .55, peso: .42, musculo: .42,
-  africa: .1, asia: .1, europa: .8, pele: 2,
-  cabelo: 'longo', corCabelo: 1,
-  blusa: 'regata', calca: 'legging', corBlusa: 0, corCalca: 0, corTenis: 0, corListra: 1, listra: true,
-  cintura: -.18, quadril: .16, busto: .12, ombros: -.05, coxas: .08, pose: .38,
-  meia: 'nao', robe: 'nao', corRobe: 0, corOlhos: 'castanho', batom: 1,
+  idade: 30, altura: .58, peso: .40, musculo: .38,
+  africa: .05, asia: .05, europa: .9, pele: 1,
+  cabelo: 'longo', corCabelo: 4,
+  blusa: 'vestido', calca: 'legging', corBlusa: 8, corCalca: 8, corTenis: 9, corListra: 1, listra: true,
+  cintura: -.22, quadril: .18, busto: .14, ombros: -.06, coxas: .08, pose: .42,
+  meia: 'nao', robe: 'nao', corRobe: 0, corOlhos: 'azulverde', batom: 0,
   nome: ''
 };
 let S = Object.assign({}, DEFAULT);
-const SKINS = ['#f3d9c6','#eac3a4','#dda87f','#c68e63','#ab744c','#8a5736','#653d24','#452818'];
-const HAIRS = ['#1b1512','#3a2518','#6b4226','#9a6b3c','#c9a063','#e6cf9c','#8e2f1f','#a8a8ad','#3b2a6b','#1f5f7a'];
-const CLOTH = ['#1c1c20','#6a2c91','#d6336c','#1f77b4','#2ca02c','#f08c00','#e9ecef','#c92a2a'];
+const SKINS = ['#f3d9c6','#eec39e','#e0aa7e','#c68e63','#ab744c','#8a5736','#653d24','#452818'];
+const HAIRS = ['#1b1512','#3a2518','#6b4226','#9a6b3c','#c39a58','#dfc084','#8e2f1f','#a8a8ad','#3b2a6b','#1f5f7a'];
+const CLOTH = ['#1c1c20','#6a2c91','#d6336c','#1f77b4','#2ca02c','#f08c00','#e9ecef','#c92a2a','#59622f','#cfa27e'];
 const BATONS = ['#c98a7a','#b03a48','#8e2434','#d6336c','#7a3b2e','#e58aa5'];
-const BATON_MUL = [[.92,.72,.70],[.88,.38,.42],[.72,.26,.32],[.95,.42,.58],[.62,.38,.34],[.98,.62,.72]];
+const BATON_MUL = [[.95,.68,.66],[.88,.38,.42],[.72,.26,.32],[.95,.42,.58],[.62,.38,.34],[.98,.62,.72]];
 const OLHOS = { castanho: ['#1a0f08','#6b4423','#8c5a2b','#2a1a0e'], verde: ['#0d1a10','#2e6b3e','#57a773','#14301d'],
-  azul: ['#0a1420','#2b5f8a','#6fa8cf','#16283d'], mel: ['#1a1206','#8a6420','#c9a24b','#3d2c0e'] };
+  azul: ['#0a1420','#2b5f8a','#6fa8cf','#16283d'], mel: ['#1a1206','#8a6420','#c9a24b','#3d2c0e'],
+  azulverde: ['#06181a','#1d6b6e','#4fb3a9','#0e2e33'] };
 
 /* ================= cena ================= */
 const canvas = document.getElementById('c');
@@ -27,29 +28,30 @@ let PR = Math.min(devicePixelRatio, 2.5); renderer.setPixelRatio(PR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.06;
+renderer.toneMappingExposure = 1.10;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0a0f);
 scene.fog = new THREE.Fog(0x0a0a0f, 9, 20);
 const camera = new THREE.PerspectiveCamera(30, 1, .4, 40);
 
-scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1c1626, .34));
-const key = new THREE.DirectionalLight(0xfff4ec, 2.25);
-key.position.set(2.2, 3.2, 3.2); key.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xffe8d0, 0x1a120c, .30));
+const key = new THREE.DirectionalLight(0xffe3c2, 2.35);
+key.position.set(2.4, 3.4, 3.0); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 7;
 Object.assign(key.shadow.camera, { left: -1.5, right: 1.5, top: 2.2, bottom: -.3, near: .5, far: 9 });
 key.shadow.bias = -0.0004; key.shadow.normalBias = .01;
 scene.add(key);
-const rim = new THREE.DirectionalLight(0xaebfff, 1.35); rim.position.set(-3, 2.2, -2.5); scene.add(rim);
-const glow = new THREE.PointLight(0x6a4fd0, 1.15, 9); glow.position.set(0, 1.6, -2.6); scene.add(glow);
-const fill = new THREE.DirectionalLight(0xdfe8ff, .42); fill.position.set(-2.5, 1.2, 2.5); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffb45e, 2.7); rim.position.set(-3.2, 2.7, -2.8); scene.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffcf8a, 1.1); rim2.position.set(3.4, 1.9, -3.0); scene.add(rim2);
+const glow = new THREE.PointLight(0xff9a3c, 1.7, 9); glow.position.set(-.6, 1.7, -2.6); scene.add(glow);
+const fill = new THREE.DirectionalLight(0xdfe8ff, .24); fill.position.set(-2.5, 1.2, 2.5); scene.add(fill);
 
 
 // Ambiente de estúdio (softboxes) só para reflexos suaves na pele
 const pm = new THREE.PMREMGenerator(renderer);
 const envS = new THREE.Scene();
 envS.add(new THREE.Mesh(new THREE.SphereGeometry(20, 32, 16), new THREE.MeshBasicMaterial({ color: 0x101018, side: THREE.BackSide })));
-[[6, 8, 8, 0xfff2e6, 9, 6], [-9, 4, 5, 0xffe2d0, 4, 8], [-6, 6, -9, 0xb8cdff, 7, 5], [0, 14, 0, 0xffffff, 8, 8]].forEach(([x, y, z, c, w, h]) => {
+[[6, 8, 8, 0xffe9cf, 9, 6], [-9, 4, 5, 0xffd9ae, 4, 8], [-6, 6, -9, 0xffb45e, 7, 5], [0, 14, 0, 0xfff4e0, 8, 8]].forEach(([x, y, z, c, w, h]) => {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(1.55), side: THREE.DoubleSide }));
   m.position.set(x, y, z); m.lookAt(0, 1, 0); envS.add(m);
 });
@@ -60,11 +62,11 @@ const backdrop = new THREE.Mesh(new THREE.SphereGeometry(18, 32, 20), new THREE.
   vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `varying vec3 vP; void main(){ float h=normalize(vP).y;
     vec3 c=mix(vec3(.030,.030,.042), vec3(.008,.008,.013), smoothstep(-.25,.75,h));
-    c+=vec3(.05,.035,.075)*pow(max(0.,1.-abs(h+.02)*3.2),2.2);
+    c+=vec3(.10,.06,.022)*pow(max(0.,1.-abs(h+.02)*3.2),2.2);
     gl_FragColor=vec4(c,1.); }` }));
 scene.add(backdrop);
 const floor = new THREE.Mesh(new THREE.CircleGeometry(1.1, 64),
-  new THREE.MeshStandardMaterial({ color: 0x0b0b10, roughness: .82, metalness: 0, envMap: envTex, envMapIntensity: .12 }));
+  new THREE.MeshStandardMaterial({ color: 0x09090d, roughness: .95, metalness: 0, envMap: envTex, envMapIntensity: .05 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 { const c=document.createElement('canvas'); c.width=c.height=256; const g=c.getContext('2d');
   const gr=g.createRadialGradient(128,128,8,128,128,126);
@@ -190,7 +192,7 @@ function morph() {
   geo.computeVertexNormals();
   smoothNormals();
   geo.computeBoundingSphere();
-  updateEyes(); updateBrows(); updateHair();
+  updateEyes(); updateBrows(); updateHair(); updateSkirt();
   skinMat.color.set(SKINS[S.pele]);
 }
 
@@ -234,11 +236,11 @@ function paintFace() {
     if (lip > .01) { const m = BATON_MUL[S.batom] || BATON_MUL[1], k = Math.min(1, .95 * lip);
       r = r * (1 - k) + m[0] * k; gg = gg * (1 - k) + m[1] * k; b = b * (1 - k) + m[2] * k; }
     const blush = g(x, .64, .3) * g(y, 6.92, .24);
-    if (blush > .01) { const k = .16 * blush; r *= 1 + k * .4; gg *= 1 - k * .55; b *= 1 - k * .4; }
+    if (blush > .01) { const k = .20 * blush; r *= 1 + k * .4; gg *= 1 - k * .55; b *= 1 - k * .4; }
     const eye = g(x, .31, .19) * g(y, 7.30, .13);
     if (eye > .01) { const k = .20 * eye; r *= 1 - k * .65; gg *= 1 - k * .92; b *= 1 - k * .8; }
-    const lash = g(x, .31, .185) * g(y, 7.405, .030);
-    if (lash > .01) { const k = .72 * lash; r *= 1 - k; gg *= 1 - k; b *= 1 - k; }
+    const lash = g(x, .31, .185) * g(y, 7.405, .034);
+    if (lash > .01) { const k = .80 * lash; r *= 1 - k; gg *= 1 - k; b *= 1 - k; }
     const wing = g(x, .52, .10) * g(y, 7.43, .035);
     if (wing > .01) { const k = .45 * wing; r *= 1 - k; gg *= 1 - k; b *= 1 - k; }
     const nose = g(x, .16, .07) * g(y, 6.98, .30);
@@ -299,10 +301,10 @@ function buildBrows() {
   for (let i = 0; i < NV; i++) { const x = P0[i*3], y = P0[i*3+1], z = P0[i*3+2]; if (z > 1.0 && y > 7.2 && y < 7.9 && x > -.1 && x < 1.2) cand.push(i); }
   const K = 11; browPts = [];
   for (let k = 0; k < K; k++) {
-    const u = k / (K - 1), x = .13 + u * .64, y = 7.50 + .075 * Math.sin(Math.PI * (u * .85 + .1)) - .05 * u * u;
+    const u = k / (K - 1), x = .13 + u * .64, y = 7.455 + .07 * Math.sin(Math.PI * (u * .85 + .1)) - .05 * u * u;
     const near = cand.map(i => [Math.hypot(P0[i*3] - x, P0[i*3+1] - y), i]).sort((a, b) => a[0] - b[0]).slice(0, 4);
     const ws = near.map(n => 1 / (n[0] + .02)), sw = ws.reduce((a, b) => a + b, 0);
-    browPts.push({ x, y, idx: near.map(n => n[1]), w: ws.map(v => v / sw), half: .008 * (1 - .55 * u) + .003 });
+    browPts.push({ x, y, idx: near.map(n => n[1]), w: ws.map(v => v / sw), half: .013 * (1 - .5 * u) + .004 });
   }
   const mk = () => {
     const g = new THREE.BufferGeometry();
@@ -311,7 +313,7 @@ function buildBrows() {
     g.setIndex(ix);
     const m = new THREE.Mesh(g, browMat); m.frustumCulled = false; return m;
   };
-  browMat = new THREE.MeshStandardMaterial({ color: '#4a3423', roughness: .95, side: THREE.DoubleSide, transparent: true, opacity: .78, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+  browMat = new THREE.MeshStandardMaterial({ color: '#4a3423', roughness: .95, side: THREE.DoubleSide, transparent: true, opacity: .86, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
   browL = mk(); browR = mk(); model.add(browL, browR);
 }
 let browMat;
@@ -415,6 +417,16 @@ bool keepCloth(vec3 n, float m){
     bool arm=t>.48 && x>1.5 && d<3.75-m;
     return torso || arm;
   }
+  if(uKind==9){ /* vestido: corpete justo de alcinha (saia = tubo separado) */
+    float tw=min(torsoEdge(t)+.07,1.98)+m;
+    bool strap=x>.58-m && x<.79+m && t>=.715 && t<.80+m/HH;
+    float neck=.756-.042*exp(-pow(x/.72,2.))*step(0.0,n.z)+m/HH;
+    bool bodice=x<tw && t>.495-m/HH && t<neck;
+    bool skirtTube=y<=1.7+m && y>-5.5-m && x<2.15+m && abs(n.z)<1.75+m;
+    float slitW=mix(.0,1.25,smoothstep(-2.1,-4.6,y));
+    bool slit=n.z>.25 && n.x>.05-m && n.x<.05+slitW+m && y<-2.1+m;
+    return (bodice || skirtTube || strap) && !slit;
+  }
   if(uKind==2) return t<.043;
   if(uKind==1) return y<1.45 && x<2.6 && y>uCut;
   if(y<1.45+m) return false;
@@ -432,7 +444,7 @@ function clothMat(color, rough, kind, sleeve, cut, opts = {}) {
     clearcoat: opts.cetim ? .38 : .02, clearcoatRoughness: .34, envMap: envTex, envMapIntensity: .34,
     transparent: !!opts.opacity, opacity: opts.opacity ?? 1, depthWrite: !opts.opacity, side: opts.opacity ? THREE.DoubleSide : THREE.FrontSide });
   m.polygonOffset = true; m.polygonOffsetFactor = -4; m.polygonOffsetUnits = -4;
-  const OFF = { 0: .09, 1: .13, 2: .2, 5: .06, 6: .09, 7: .07, 8: .3 };
+  const OFF = { 0: .09, 1: .13, 2: .2, 5: .06, 6: .09, 7: .07, 8: .3, 9: .1 };
   const U = { uKind: { value: kind }, uSleeve: { value: sleeve }, uCut: { value: cut },
     uStyle: { value: opts.style || 0 }, uMargin: { value: 0 }, uPattern: { value: opts.pattern || 0 },
     uOffC: { value: OFF[kind] ?? .1 } };
@@ -453,7 +465,11 @@ function clothMat(color, rough, kind, sleeve, cut, opts = {}) {
           float dot1=smoothstep(.86,.99,sin(q.x*12.566+1.57)*sin(q.y*12.566));
           diffuseColor.rgb*=lace*(1.0-.18*dot1); }
         else if(uPattern==2){ float bon=.76+.24*smoothstep(.72,.96,sin(atan(vN.x,vN.z)*24.0));
-          diffuseColor.rgb*=bon; }`)
+          diffuseColor.rgb*=bon; }
+        else if(uPattern==3){ float ang=atan(vN.x,vN.z);
+          float drape=.86+.14*sin(ang*17.0+vN.y*2.6)*sin(ang*7.0-vN.y*1.4);
+          float wrap=.93+.07*sin(vN.y*7.5+ang*3.0);
+          diffuseColor.rgb*=drape*wrap; }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         if(uPattern==1) roughnessFactor=clamp(roughnessFactor+.14*sin(atan(vN.x,vN.z)*132.0)*sin(vN.y*66.0),.25,1.);`);
   };
@@ -467,13 +483,69 @@ function fullMesh(mat, smooth) {
   g.setIndex(geo.index);
   const m = new THREE.Mesh(g, mat); m.castShadow = false; m.frustumCulled = false; return m;
 }
+let skirtMesh = null;
+function buildSkirt(mat) {
+  const SEG = 72, RINGS = 30;
+  const g = new THREE.BufferGeometry();
+  const nv = (SEG + 1) * (RINGS + 1);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+  g.setAttribute('aN', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
+  const ix = [];
+  for (let j = 0; j < RINGS; j++) for (let k = 0; k < SEG; k++) {
+    const a = j * (SEG + 1) + k, b = (j + 1) * (SEG + 1) + k;
+    ix.push(a, b, a + 1, b, b + 1, a + 1);
+  }
+  g.setIndex(ix);
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.castShadow = false;
+  m.userData = { SEG, RINGS };
+  return m;
+}
+function updateSkirt() {
+  if (!skirtMesh) return;
+  const { SEG, RINGS } = skirtMesh.userData;
+  const pos = skirtMesh.geometry.attributes.position.array;
+  const aN = skirtMesh.geometry.attributes.aN.array;
+  const hipK = 1 + .16 * S.quadril, waistK = 1 + .13 * S.cintura;
+  for (let j = 0; j <= RINGS; j++) {
+    const v = j / RINGS, y = 1.72 + (-5.38 - 1.72) * v;
+    const prof = [[0, 1.30, .98], [.14, 1.86, 1.28], [.34, 1.94, 1.30], [.62, 1.80, 1.18], [1, 1.66, 1.08]];
+    let rx = 1.7, rz = 1.1;
+    for (let i = 1; i < prof.length; i++) if (v <= prof[i][0]) {
+      const f = (v - prof[i-1][0]) / (prof[i][0] - prof[i-1][0]);
+      rx = prof[i-1][1] + (prof[i][1] - prof[i-1][1]) * f;
+      rz = prof[i-1][2] + (prof[i][2] - prof[i-1][2]) * f; break;
+    }
+    rx *= (v < .2 ? waistK : hipK); rz *= (v < .2 ? waistK : hipK);
+    const cx = S.pose * .16 * Math.sin(v * 2.2), cz = .06 - .1 * v;
+    for (let k = 0; k <= SEG; k++) {
+      const th = k / SEG * Math.PI * 2;
+      const fold = 1 + .028 * Math.sin(th * 9 + v * 5) + .018 * Math.sin(th * 17 - v * 8);
+      const q = (j * (SEG + 1) + k) * 3;
+      pos[q] = cx + rx * fold * Math.sin(th);
+      pos[q + 1] = y + .02 * Math.sin(th * 5) * v * v;
+      pos[q + 2] = cz + rz * fold * Math.cos(th);
+      aN[q] = pos[q]; aN[q + 1] = pos[q + 1]; aN[q + 2] = pos[q + 2];
+    }
+  }
+  skirtMesh.geometry.attributes.position.needsUpdate = true;
+  skirtMesh.geometry.attributes.aN.needsUpdate = true;
+  skirtMesh.geometry.computeVertexNormals();
+  skirtMesh.geometry.computeBoundingSphere();
+}
 function buildClothes() {
-  for (const k in clothMeshes) model.remove(clothMeshes[k]);   // não dar dispose: compartilham buffers com a pele
+  skirtMesh = null;
+  for (const k in clothMeshes) if (clothMeshes[k]) model.remove(clothMeshes[k]);   // não dar dispose: compartilham buffers com a pele
   clothMeshes = {};
   const sleeve = S.blusa === 'camiseta' ? 1 : S.blusa === 'longa' ? 2 : 0;
   const cut = S.calca === 'short' ? -2.67 : S.calca === 'tres' ? -5.33 : -7.45;
   const LING = { sutia: [0, 1], camisola: [1, 0], corset: [2, 2], body: [3, 1] };
-  if (LING[S.blusa]) {
+  if (S.blusa === 'vestido') {
+    clothMeshes.top = fullMesh(clothMat(CLOTH[S.corBlusa], .52, 9, 0, 0, { pattern: 3, sheen: .55 }), true);
+    clothMeshes.top.geometry.setAttribute('position', PSM);
+    skirtMesh = buildSkirt(clothMeshes.top.material);
+    clothMeshes.skirt = skirtMesh; updateSkirt();
+    skinU.uKind.value = 9; skinU.uMargin.value = .03;
+  } else if (LING[S.blusa]) {
     const [style, pattern] = LING[S.blusa];
     clothMeshes.top = fullMesh(clothMat(CLOTH[S.corBlusa], .38, 5, 0, 0,
       { style, pattern, cetim: S.blusa === 'camisola', sheen: .8 }), true);
@@ -484,7 +556,7 @@ function buildClothes() {
   }
   if (!LING[S.blusa]) clothMeshes.top.geometry.setAttribute('position', PSM);
   skinU.uSleeve.value = sleeve;
-  clothMeshes.bot = S.calca === 'lingerie'
+  clothMeshes.bot = S.blusa === 'vestido' ? null : S.calca === 'lingerie'
     ? fullMesh(clothMat(CLOTH[S.corCalca], .4, 6, 0, 0, { pattern: 1, sheen: .8 }), false)
     : fullMesh(clothMat(CLOTH[S.corCalca], .82, 1, 0, cut, { sheen: .22 }), false);
   clothMeshes.shoe = fullMesh(clothMat(CLOTH[S.corTenis], .68, 2, 0, 0, { sheen: .15 }), true);
@@ -494,12 +566,12 @@ function buildClothes() {
     clothMeshes.robe = fullMesh(clothMat(CLOTH[S.corRobe], .34, 8, 0, 0, { cetim: true, sheen: .9 }), true);
     clothMeshes.robe.geometry.setAttribute('position', PSM);
   }
-  for (const k in clothMeshes) model.add(clothMeshes[k]);
+  for (const k in clothMeshes) if (clothMeshes[k]) model.add(clothMeshes[k]);
 }
 function recolor() {
   if (!clothMeshes.top) return;
   clothMeshes.top.material.color.set(CLOTH[S.corBlusa]);
-  clothMeshes.bot.material.color.set(CLOTH[S.corCalca]);
+  if (clothMeshes.bot) clothMeshes.bot.material.color.set(CLOTH[S.corCalca]);
   clothMeshes.shoe.material.color.set(CLOTH[S.corTenis]);
   if (clothMeshes.robe) clothMeshes.robe.material.color.set(CLOTH[S.corRobe]);
 }
@@ -510,7 +582,7 @@ const HSTYLES = {
   pixie:    { cap: .05, hl: [.55, .15, .15] },
   chanel:   { cap: .07, hl: [.7, .15, -.5], curt: [70, 290, -1.25, .22] },
   medio:    { cap: .07, hl: [.7, .0, -.7], curt: [80, 280, -2.3, .26] },
-  longo:    { cap: .07, hl: [.7, -.1, -.8], curt: [92, 268, -4.3, .26] },
+  longo:    { cap: .07, hl: [.55, -.25, -.8], curt: [52, 308, -4.55, .30] },
   cacheado: { cap: .16, hl: [.8, .1, -.4], curt: [65, 295, -2.2, .55] },
   rabo:     { cap: .06, hl: [.7, .1, -.3], pony: true },
   coque:    { cap: .06, hl: [.7, .1, -.3], bun: true }
@@ -518,14 +590,15 @@ const HSTYLES = {
 let hairGroup = null, hairMat, hairCapMesh, hairCurt, hairPony, hairBun, hairCapIdx = [];
 function strandTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const g = c.getContext('2d'); g.fillStyle = '#c9c9c9'; g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 4200; i++) {
-    const x = Math.random() * 256, w = .5 + Math.random() * 1.3, l = 80 + Math.random() * 176, y = Math.random() * 256;
-    const v = 92 + Math.random() * 163; g.fillStyle = `rgba(${v},${v},${v},${.30 + Math.random() * .45})`;
+  const g = c.getContext('2d'); g.fillStyle = '#b8b0a4'; g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 6500; i++) {
+    const x = Math.random() * 256, w = .4 + Math.random() * .9, l = 90 + Math.random() * 166, y = Math.random() * 256;
+    const v = 78 + Math.random() * 177, warm = Math.random() * 22;
+    g.fillStyle = `rgba(${Math.min(255,v+warm)},${v},${Math.max(0,v-warm*.7)},${.28 + Math.random() * .42})`;
     g.fillRect(x, y, w, l); g.fillRect(x, y - 256, w, l);
   }
-  for (let i = 0; i < 90; i++) { const x = Math.random() * 256;
-    g.fillStyle = `rgba(255,246,230,${.10 + Math.random() * .16})`; g.fillRect(x, 0, .7, 256); }
+  for (let i = 0; i < 170; i++) { const x = Math.random() * 256;
+    g.fillStyle = `rgba(255,240,205,${.10 + Math.random() * .20})`; g.fillRect(x, 0, .6, 256); }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function hairlineH(th, hl) {            // th: 0 = frente, PI = trás
@@ -549,7 +622,7 @@ function buildHair() {
   const st = HSTYLES[S.cabelo] || {};
   if (!hairMat) {
     const tx = strandTexture();
-    hairMat = new THREE.MeshPhysicalMaterial({ color: HAIRS[S.corCabelo], roughness: .64, metalness: 0, map: tx, bumpMap: tx, bumpScale: .9, side: THREE.DoubleSide, sheen: .22, sheenRoughness: .5, sheenColor: new THREE.Color('#8a6a4d'), envMap: envTex, envMapIntensity: .14 });
+    hairMat = new THREE.MeshPhysicalMaterial({ color: HAIRS[S.corCabelo], roughness: .57, metalness: 0, map: tx, bumpMap: tx, bumpScale: .7, side: THREE.DoubleSide, sheen: .38, sheenRoughness: .42, sheenColor: new THREE.Color('#e8c88a'), envMap: envTex, envMapIntensity: .22 });
   }
   hairMat.color.set(HAIRS[S.corCabelo]); updateHairColor();
   HF = headFrame(P0);
@@ -570,17 +643,23 @@ function buildHair() {
       Object.assign(sh.uniforms, m.userData.U);
       sh.vertexShader = 'attribute vec3 aN; varying vec3 vN; uniform float uOff;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uOff; vN = aN;');
       sh.fragmentShader = `varying vec3 vN; uniform float uEye; uniform float uZc; uniform vec3 uHl;
+      float strandN(vec2 q){ return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453); }
       bool keepHair(vec3 n){
         float th = atan(n.x, n.z-uZc); float c = cos(th);
         float h = c>=0.0 ? uHl.y+(uHl.x-uHl.y)*pow(c,1.2) : uHl.y+(uHl.z-uHl.y)*pow(-c,.8);
         return n.y > uEye + h && n.y > uEye-1.6;
-      }\n` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(!keepHair(vN)) discard;');
+      }\n` + sh.fragmentShader
+        .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n if(!keepHair(vN)) discard;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          { float rootK = smoothstep(uEye-.4, uEye+1.15, vN.y);
+            float streak = .68+.44*strandN(vec2(floor(atan(vN.x,vN.z-uZc)*90.0),3.0));
+            diffuseColor.rgb *= mix(.94,.52,rootK)*streak; }`);
     };
     hairCapMesh = new THREE.Mesh(g, m); hairCapMesh.castShadow = true; hairCapMesh.frustumCulled = false;
     hairGroup.add(hairCapMesh);
   }
   if (st.curt) {
-    const NS = st.curt[3] > .4 ? 190 : 165, M = 26;
+    const NS = st.curt[3] > .4 ? 190 : 200, M = 26;
     const g = new THREE.BufferGeometry();
     const nv = NS * (M + 1) * 2;
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nv * 3), 3));
@@ -591,12 +670,16 @@ function buildHair() {
     const strands = [];
     for (let n = 0; n < NS; n++) {
       const t = (n + rnd() * .8) / NS, br = .72 + rnd() * .5;
-      strands.push({ t, Lf: .70 + rnd() * .30, off: rnd() * .20, ph: rnd() * 6.28, br, wid: 4.6 + rnd() * 2.6 });
+      strands.push({ t, Lf: .72 + rnd() * .28, off: rnd() * .20, ph: rnd() * 6.28, br, wid: 3.7 + rnd() * 2.2, hi: rnd() });
       for (let j = 0; j <= M; j++) for (let sd = 0; sd < 2; sd++) {
         const k = (n * (M + 1) + j) * 2 + sd;
         uv[k * 2] = sd + n * .37; uv[k * 2 + 1] = j / M * 1.3 + n * .11;
-        const shade = br * (1 - .25 * (j / M) * .0 + (j / M > .85 ? -.08 : 0));
-        col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = Math.min(1.25, shade);
+        const v = j / M, grad = .58 + .50 * Math.pow(v, 1.15);
+        const shade = Math.min(1.16, br * grad);
+        const warm = strands[n].hi > .72 ? 1 : 0;
+        col[k * 3] = shade * (warm ? 1.10 : 1.0);
+        col[k * 3 + 1] = shade * (warm ? .99 : .97);
+        col[k * 3 + 2] = shade * (warm ? .80 : .92);
       }
       for (let j = 0; j < M; j++) { const a0 = (n * (M + 1) + j) * 2; ix.push(a0, a0 + 1, a0 + 2, a0 + 1, a0 + 3, a0 + 2); }
     }
@@ -672,7 +755,7 @@ function updateHair() {
       const dth = (th1 - th0) / NS * S_.wid;
       for (let j = 0; j <= M; j++) {
         const v = j / M, y = yStart + (yEnd - yStart) * v;
-        const wob = curly ? .05 * Math.sin(v * 16 + S_.ph) : .018 * Math.sin(v * 9 + S_.ph);
+        const wob = curly ? .05 * Math.sin(v * 16 + S_.ph) : (.012 + .045 * v) * Math.sin(v * 6.8 + S_.ph);
         const thc = th + wob * (curly ? 1.4 : 1) / 1.2;
         const rr = Math.min(rAt(thc, y), 1.7 + .35 * padF);
         const pad = .08 + padF * (.3 + .7 * Math.sin(Math.PI * Math.min(1, v * 1.6))) * (.4 + .6 * edge) + S_.off * (.5 + v);
@@ -704,7 +787,7 @@ function updateHair() {
   }
   if (hairBun) hairBun.position.set(0, F.eyeY + 1.15, F.zc - .55);
 }
-updateHairColor = () => { if (hairMat) hairMat.color.set(HAIRS[S.corCabelo]); if (hairCurt) hairCurt.material.color.set(HAIRS[S.corCabelo]); if (hairCapMesh) hairCapMesh.material.color.set(HAIRS[S.corCabelo]); if (browMat) browMat.color.set(new THREE.Color(HAIRS[S.corCabelo]).multiplyScalar(.95)); };
+updateHairColor = () => { if (hairMat) hairMat.color.set(HAIRS[S.corCabelo]); if (hairCurt) hairCurt.material.color.set(HAIRS[S.corCabelo]); if (hairCapMesh) hairCapMesh.material.color.set(HAIRS[S.corCabelo]); if (browMat) browMat.color.set(new THREE.Color(HAIRS[S.corCabelo]).lerp(new THREE.Color('#3d2817'), .62)); };
 
 /* ================= câmera e controles ================= */
 let camYaw = .35, camPitch = .05, camDist = 5, targetY = .9, auto = true;
